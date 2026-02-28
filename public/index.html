@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>App Store Keyword Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="logo">Keyword Search</h1>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="text" id="keywordInput" placeholder="keyword, or many, separated by commas" autocomplete="off" />
+        </div>
+        <div class="regions-wrap">
+          <span class="regions-label">Regions:</span>
+          <div class="region-chips" id="regionChips"></div>
+          <div class="region-add">
+            <button type="button" class="btn-add-region" id="addRegionBtn" aria-haspopup="true" aria-expanded="false">+ Add region</button>
+            <div class="region-dropdown" id="regionDropdown" hidden>
+              <div class="region-dropdown-list" id="regionDropdownList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="store-switcher" role="tablist" aria-label="Store">
+          <button type="button" class="store-btn active" id="storeIos" data-store="ios" aria-pressed="true">App Store</button>
+          <button type="button" class="store-btn" id="storeAndroid" data-store="android" aria-pressed="false">Google Play</button>
+        </div>
+        <span class="pill" id="resultPill" hidden>0 results</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Apps</h2>
+          <button type="button" class="btn-add-app" id="addAppBtn" title="Track an app for Position column">+ Add app</button>
+        </div>
+        <div class="tracked-app" id="trackedAppSection" hidden>
+          <span class="tracked-label">Tracking position for:</span>
+          <div class="tracked-app-card" id="trackedAppCard">
+            <img class="tracked-app-icon" id="trackedAppIcon" alt="" />
+            <div class="tracked-app-info">
+              <span class="tracked-app-name" id="trackedAppName"></span>
+              <button type="button" class="tracked-app-clear" id="clearTrackedApp" aria-label="Clear">×</button>
+            </div>
+          </div>
+        </div>
+        <div class="apps-list" id="appsList">
+          <p class="sidebar-empty" id="sidebarEmpty">Search a keyword to see top apps</p>
+          <div class="app-cards" id="appCards" hidden></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="table-toolbar">
+          <span class="filter-label">Show:</span>
+          <select id="regionFilterSelect" aria-label="Filter by region">
+            <option value="all">All regions</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="keyword-table">
+            <thead>
+              <tr>
+                <th class="col-region">Region</th>
+                <th class="col-keyword">
+                  <span>Keyword</span>
+                  <span class="th-info" title="Search term">ⓘ</span>
+                </th>
+                <th class="col-notes">
+                  <span>Notes</span>
+                  <span class="th-info" title="Your notes">ⓘ</span>
+                </th>
+                <th class="col-last">Last</th>
+                <th class="col-popularity">
+                  <span class="th-bar-icon" aria-hidden="true">▬</span>
+                  <span>Popularity</span>
+                  <span class="th-info" title="Search popularity (1–100)">ⓘ</span>
+                </th>
+                <th class="col-difficulty">
+                  <span class="th-bar-icon" aria-hidden="true">▬</span>
+                  <span>Difficulty</span>
+                  <span class="th-info" title="Competition level">ⓘ</span>
+                </th>
+                <th class="col-position" title="Rank of your tracked app for this keyword">
+                  <span class="th-crown" aria-hidden="true">♔</span>
+                  <span>Position</span>
+                </th>
+                <th class="col-apps">
+                  <span>Apps in Ranking</span>
+                  <span class="th-info" title="Top apps for this keyword">ⓘ</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr class="empty-row" id="emptyRow">
+                <td colspan="8">Add regions and keywords to see metrics and top apps</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <div class="loading" id="loading" hidden>Loading…</div>
+    <div class="error" id="error" hidden></div>
+  </div>
+
+  <!-- Right-click context menu for keyword rows -->
+  <div class="context-menu" id="contextMenu" hidden>
+    <button type="button" class="context-menu-item" id="contextMenuExtractCompetition">Extract competition keywords</button>
+  </div>
+
+  <!-- Add app modal: search and select app for position tracking -->
+  <div class="modal-overlay" id="addAppModalOverlay" hidden>
+    <div class="modal modal-add-app">
+      <div class="modal-header">
+        <h3>Add app (track position)</h3>
+        <button type="button" class="modal-close" id="addAppModalClose" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">Search by app name to track its rank for each keyword in the Position column.</p>
+        <div class="add-app-search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="addAppSearchInput" placeholder="Type app name..." autocomplete="off" />
+          <button type="button" class="btn btn-primary" id="addAppSearchBtn">Search</button>
+        </div>
+        <div class="add-app-results" id="addAppResults">
+          <p class="add-app-empty" id="addAppResultsEmpty">Type a name and search to see apps</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Competition keywords modal (list + add to main) -->
+  <div class="modal-overlay modal-comp" id="compModalOverlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="compModalTitle">Competition keywords</h3>
+        <button type="button" class="modal-close" id="compModalClose" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="compModalBody"></div>
+    </div>
+  </div>
+
+  <!-- App keywords modal -->
+  <div class="modal-overlay" id="modalOverlay" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">App keywords</h3>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
